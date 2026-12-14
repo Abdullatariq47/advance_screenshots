@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "advance_screenshots_mcp": {
+      "command": "node",
+      "args": ["tools/mobile-capture-mcp/dist/index.js"]
+    }
+  }
+}

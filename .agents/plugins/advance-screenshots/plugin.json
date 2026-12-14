@@ -1,0 +1,13 @@
+{
+  "name": "advance-screenshots",
+  "displayName": "Advance Screenshots Agent",
+  "version": "1.0.0",
+  "description": "Zero-API-key App Store & Google Play screenshot agent with live Android/iOS capture, cross-platform sanitization, 18 visual styles, and Next.js connected-canvas editor.",
+  "author": "Abdullah Tariq",
+  "repository": "https://github.com/Abdullatariq47/advance_screenshots",
+  "suggestedPrompts": [
+    "List my connected mobile devices and capture 5 App Store screenshots for my app",
+    "Sanitize my captured screenshots, auto-detect the brand theme, and write high-converting headlines",
+    "Validate template/app-store-screenshots.json and launch the visual screenshot editor"
+  ]
+}

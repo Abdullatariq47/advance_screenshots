@@ -102,3 +102,11 @@ snap_*.png
 current_screen.xml
 template/public/screenshots/*.xml
 template/public/screenshots/*.meta.json
+
+# Python / Google Antigravity Agent
+agent/.venv/
+agent/.agent-data/
+agent/.pytest_cache/
+agent/src/*.egg-info/
+**/__pycache__/
+*.py[cod]

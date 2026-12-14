@@ -16,27 +16,32 @@ A Next.js visual editor and mobile capture pipeline for creating App Store and G
 
 ---
 
-## Choose Your Workflow: AI Agent Skill or Standalone / Manual
+## Choose Your Workflow: Native IDE Agent (Zero API Key), Manual CLI, or Headless SDK
 
-You can run this project in two distinct ways depending on your setup:
+You can run this project in three ways depending on your setup:
 
-### Option 1: Universal AI Agent Skill (Global AI Chat Execution)
+### Option 1: Zero-API-Key Native IDE Agent (Antigravity, Claude Code, OpenAI Codex)
 
-Install this project as an agent skill into **Claude Code**, **Google Antigravity**, **Cursor**, **Windsurf**, or **OpenAI Codex**. Once installed, you can trigger screen capture, sanitization, copy generation, and editor setup simply by chatting with your AI agent in plain English.
+Use **your IDE's built-in chat model directly** — **no manual API keys required**. The repository ships native agent bundles, rules (`AGENTS.md`, `CLAUDE.md`), and the 13-tool **`advance_screenshots_mcp`** MCP server (`tools/mobile-capture-mcp/dist/index.js`) that streams live phone screenshots and UI hierarchies straight into your IDE chat.
 
-#### 1-Click Installer (Global vs Project-Level)
-You can choose whether to install the skill globally across your entire computer or isolate it within a single project repository:
-
+#### 1-Click Native IDE Agent Installer (Recommended)
 ```bash
-# 1. Install as Global AI Skill (Claude Code & Antigravity across all your projects):
-npm run install:global
+# Install the global Antigravity Plugin (~/.gemini/config/plugins/advance-screenshots)
+# + Claude Code global agents (~/.claude/agents) + Codex MCP instructions:
+npm run install:agent:global
 
-# 2. Install inside the current project workspace only (.agents/skills & .claude/skills):
-npm run install:project
+# Or run the interactive wizard (Global vs Project-Only):
+npm run install:agent
 
-# 3. Interactive prompt wizard (Choose Global, Project, or Custom path):
-npm run install:skill
+# Legacy skill-only installers:
+npm run install:global    # Install skill files globally
+npm run install:project   # Install skill files in .agents/skills & .claude/skills
 ```
+
+#### IDE Support Out of the Box
+- **Google Antigravity**: Auto-loads root `AGENTS.md` and workspace plugin `.agents/plugins/advance-screenshots/` (or global `~/.gemini/config/plugins/advance-screenshots/` after `npm run install:agent:global`).
+- **Claude Code**: Auto-loads `CLAUDE.md`, `.mcp.json` (`advance_screenshots_mcp`), and `.claude/agents/` (`advance-screenshots`, `screenshot-copywriter`, `deck-verifier`).
+- **OpenAI Codex**: Auto-loads `AGENTS.md`, `.codex/config.toml` (`advance_screenshots_mcp`), and `.agents/skills/advance-screenshots/`.
 
 #### Manual / Direct Git Clone (Alternative)
 ```bash
@@ -100,6 +105,25 @@ npm run pipeline
 # D. Batch Reprocess Static PNGs from disk
 npx tsx scripts/reprocess-existing-slides.ts com.example.app
 ```
+
+---
+
+### Option 3: Optional Headless / CI / Local-Model Python SDK Agent (`agent/`)
+
+For **headless terminal/CI automation** outside an IDE, or for running completely offline with local models (**LiteRT Gemma 4** / **Ollama**), this repository also includes a standalone **Google Antigravity Python SDK** orchestrator (`mobile_capturer`, `copywriter_stylist`, `deck_verifier`). *(Note: if you chat inside Antigravity, Claude Code, or Codex, use Option 1 instead — no API key needed.)*
+
+```bash
+# Check environment, connected devices, MCP server, and credentials
+npm run agent:doctor
+
+# Validate resolved agent configuration
+npm run agent:config-check
+
+# Start interactive agent chat or run the autonomous pipeline
+npm run agent:chat
+```
+
+See **[agent/README.md](agent/README.md)** for installation, backend setup, CLI flags, and Python API usage.
 
 ---
 
