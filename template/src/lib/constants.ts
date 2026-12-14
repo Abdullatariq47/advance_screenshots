@@ -2,34 +2,34 @@ import type { Device, IphoneFrameStyle, Orientation, Platform, Scene, Screenshot
 
 // ---------- Canvas dimensions (design at largest required resolution) ----------
 export const CANVAS: Record<Device, { w: number; h: number; wL?: number; hL?: number }> = {
-  iphone:        { w: 1320, h: 2868 },
-  ipad:          { w: 2064, h: 2752 },
+  iphone: { w: 1320, h: 2868 },
+  ipad: { w: 2064, h: 2752 },
   // iPhone Duo, exactly as App Store Connect lists them (checked 7 Oct 2026).
   // The displays are not scalings of each other, so each is its own canvas.
-  "duo-outer":           { w: 1398, h: 2034 },
+  "duo-outer": { w: 1398, h: 2034 },
   "duo-outer-landscape": { w: 2034, h: 1398 },
-  "duo-inner":           { w: 2007, h: 2853 },
+  "duo-inner": { w: 2007, h: 2853 },
   "duo-inner-landscape": { w: 2853, h: 2007 },
   // Apple TV is 16:9 landscape-only. Design at 4K; 1920x1080 is a clean 2x downscale.
-  tvos:          { w: 3840, h: 2160 },
+  tvos: { w: 3840, h: 2160 },
   // Apple Watch: design at the largest slot Apple accepts (Ultra 422x514) so every
   // smaller size is a downscale rather than an upscale.
-  watchos:       { w: 422, h: 514 },
+  watchos: { w: 422, h: 514 },
   // CarPlay has NO App Store screenshot slot of its own - see EXPORT_SIZES below.
   // It is submitted in an iPhone slot, which accepts landscape, so the canvas is
   // the 6.9" iPhone size turned sideways to fit a wide head unit.
-  carplay:       { w: 2868, h: 1320 },
+  carplay: { w: 2868, h: 1320 },
   // Mac App Store is landscape-only 16:10. Design at 2880x1800; every other Mac
   // slot is an exact 16:10 downscale.
-  mac:           { w: 2880, h: 1800 },
-  android:       { w: 1080, h: 1920 },
-  "android-7":   { w: 1200, h: 1920, wL: 1920, hL: 1200 },
-  "android-10":  { w: 1600, h: 2560, wL: 2560, hL: 1600 },
+  mac: { w: 2880, h: 1800 },
+  android: { w: 1080, h: 1920 },
+  "android-7": { w: 1200, h: 1920, wL: 1920, hL: 1200 },
+  "android-10": { w: 1600, h: 2560, wL: 2560, hL: 1600 },
   "feature-graphic": { w: 1024, h: 500 },
   // App Store creative assets, the size of Apple's own templates.
   "creative-universal": { w: 5244, h: 2950 },
-  "creative-header":    { w: 3840, h: 1646 },
-  "creative-search":    { w: 3840, h: 2560 },
+  "creative-header": { w: 3840, h: 1646 },
+  "creative-search": { w: 3840, h: 2560 },
 };
 
 // ---------- Export sizes per device ----------
@@ -43,13 +43,13 @@ export const EXPORT_SIZES: Record<Device, ExportSize[]> = {
     { label: '6.1"', w: 1125, h: 2436 },
   ],
   ipad: [
-    { label: '13" iPad',       w: 2064, h: 2752 },
+    { label: '13" iPad', w: 2064, h: 2752 },
     { label: '12.9" iPad Pro', w: 2048, h: 2732 },
   ],
   // App Store Connect lists exactly one size per Duo display and orientation.
-  "duo-outer":           [{ label: "Outer portrait",  w: 1398, h: 2034 }],
+  "duo-outer": [{ label: "Outer portrait", w: 1398, h: 2034 }],
   "duo-outer-landscape": [{ label: "Outer landscape", w: 2034, h: 1398 }],
-  "duo-inner":           [{ label: "Inner portrait",  w: 2007, h: 2853 }],
+  "duo-inner": [{ label: "Inner portrait", w: 2007, h: 2853 }],
   "duo-inner-landscape": [{ label: "Inner landscape", w: 2853, h: 2007 }],
   // App Store Connect display type APP_APPLE_TV. Verified 18 Aug 2026 via
   // `asc screenshots sizes --all`; these are the only accepted dimensions.
@@ -61,9 +61,9 @@ export const EXPORT_SIZES: Record<Device, ExportSize[]> = {
   //   APP_WATCH_ULTRA 410x502 + 422x514 | SERIES_10 416x496
   //   SERIES_7 396x484 | SERIES_4 368x448 | SERIES_3 312x390
   watchos: [
-    { label: "Ultra (422 x 514)",    w: 422, h: 514 },
-    { label: "Ultra (410 x 502)",    w: 410, h: 502 },
-    { label: "Series 10 (416x496)",  w: 416, h: 496 },
+    { label: "Ultra (422 x 514)", w: 422, h: 514 },
+    { label: "Ultra (410 x 502)", w: 410, h: 502 },
+    { label: "Series 10 (416x496)", w: 416, h: 496 },
     { label: "Series 7 (396 x 484)", w: 396, h: 484 },
     { label: "Series 4 (368 x 448)", w: 368, h: 448 },
     { label: "Series 3 (312 x 390)", w: 312, h: 390 },
@@ -85,16 +85,16 @@ export const EXPORT_SIZES: Record<Device, ExportSize[]> = {
   mac: [
     { label: "2880 x 1800", w: 2880, h: 1800 },
     { label: "2560 x 1600", w: 2560, h: 1600 },
-    { label: "1440 x 900",  w: 1440, h: 900 },
-    { label: "1280 x 800",  w: 1280, h: 800 },
+    { label: "1440 x 900", w: 1440, h: 900 },
+    { label: "1280 x 800", w: 1280, h: 800 },
   ],
-  android:       [{ label: "Phone",          w: 1080, h: 1920 }],
-  "android-7":   [{ label: '7" Portrait',    w: 1200, h: 1920 }],
-  "android-10":  [{ label: '10" Portrait',   w: 1600, h: 2560 }],
+  android: [{ label: "Phone", w: 1080, h: 1920 }],
+  "android-7": [{ label: '7" Portrait', w: 1200, h: 1920 }],
+  "android-10": [{ label: '10" Portrait', w: 1600, h: 2560 }],
   "feature-graphic": [{ label: "Feature Graphic", w: 1024, h: 500 }],
   // One universal asset covers both the product page header and search results.
   "creative-universal": [{ label: "Universal", w: 5244, h: 2950 }],
-  "creative-header":    [{ label: "Header", w: 3840, h: 1646 }],
+  "creative-header": [{ label: "Header", w: 3840, h: 1646 }],
   // Search results take any 3:2 size from 1920x1280 to 3840x2560.
   "creative-search": [
     { label: "Search (3840 x 2560)", w: 3840, h: 2560 },
@@ -104,16 +104,16 @@ export const EXPORT_SIZES: Record<Device, ExportSize[]> = {
 
 // Landscape sizes (tablets only)
 export const EXPORT_SIZES_LANDSCAPE: Partial<Record<Device, ExportSize[]>> = {
-  "android-7":  [{ label: '7" Landscape',  w: 1920, h: 1200 }],
+  "android-7": [{ label: '7" Landscape', w: 1920, h: 1200 }],
   "android-10": [{ label: '10" Landscape', w: 2560, h: 1600 }],
 };
 
 // Targets whose two orientations are separate decks (and separate devices),
 // so portrait and landscape keep independent compositions.
 export const ORIENTATION_PAIRS: Partial<Record<Device, Record<Orientation, Device>>> = {
-  "duo-outer":           { portrait: "duo-outer", landscape: "duo-outer-landscape" },
+  "duo-outer": { portrait: "duo-outer", landscape: "duo-outer-landscape" },
   "duo-outer-landscape": { portrait: "duo-outer", landscape: "duo-outer-landscape" },
-  "duo-inner":           { portrait: "duo-inner", landscape: "duo-inner-landscape" },
+  "duo-inner": { portrait: "duo-inner", landscape: "duo-inner-landscape" },
   "duo-inner-landscape": { portrait: "duo-inner", landscape: "duo-inner-landscape" },
 };
 
@@ -174,12 +174,12 @@ export function getExportSizes(device: Device, orientation: Orientation): Export
 }
 
 // ---------- Frame aspect ratios ----------
-export const MK_RATIO    = 1022 / 2082; // iPhone PNG mockup
-export const ANDROID_PHONE_RATIO = 9 / 19.5; // Android modern phone aspect ratio
+export const MK_RATIO = 1022 / 2082; // iPhone PNG mockup
+export const ANDROID_PHONE_RATIO = 1000 / 2130; // Android flagship phone aspect ratio (1080x2340 screen inside thin bezel)
 export const TAB_P_RATIO = 0.667;        // tablet portrait
 export const TAB_L_RATIO = 1.5;          // tablet landscape
-export const IPAD_RATIO  = 0.770;        // iPad
-export const TV_RATIO    = 16 / 9;       // Apple TV - landscape only
+export const IPAD_RATIO = 0.770;        // iPad
+export const TV_RATIO = 16 / 9;       // Apple TV - landscape only
 export const WATCH_RATIO = 422 / 514;    // Apple Watch Ultra, the largest accepted slot
 // CarPlay head units vary by vehicle and Apple ships five presets in CarPlay
 // Simulator.app/Contents/Resources/VehicleConfigs: Minimum 748x456, Standard 800x480,
@@ -213,12 +213,11 @@ export function phoneW(cW: number, cH: number, clamp = 0.84) {
 export function phoneWSmall(cW: number, cH: number) {
   return phoneW(cW, cH, 0.66);
 }
-export function androidPhoneW(cW: number, cH: number, clamp = 0.84) {
-  // Balanced 72% width: fills the horizontal space cleanly while preserving safe headline headroom
-  return Math.min(clamp, 0.72);
+export function androidPhoneW(cW: number, cH: number, clamp = 0.78) {
+  return Math.min(clamp, 0.73 * (cH / cW) * ANDROID_PHONE_RATIO);
 }
 export function androidPhoneWSmall(cW: number, cH: number) {
-  return Math.min(0.64, 0.58);
+  return Math.min(0.62, 0.62 * (cH / cW) * ANDROID_PHONE_RATIO);
 }
 
 export function tabletPW(cW: number, cH: number, clamp = 0.80) {

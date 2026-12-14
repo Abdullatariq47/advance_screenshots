@@ -41,7 +41,7 @@ An AI-native mobile capture pipeline, 13-tool MCP server, and Next.js connected-
 
 - **Zero API Keys Needed** — Runs directly on your IDE's signed-in chat model (**Google Antigravity**, **Claude Code**, **OpenAI Codex**, or **Cursor**). No `GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY` required.
 - **Live Multimodal Mobile Capture** — Streams live phone/emulator screenshots and UI accessibility trees straight into your IDE chat via MCP so the model visually navigates your app and pauses cleanly for Login/OTP/2FA screens.
-- **Cross-Platform `9:41` Sanitization** — Strips Android status/nav icons, preserves in-app bottom navigation bars, extends clean headers to Apple's `1320/2868` screen aspect without letterboxing, and composites a contrast-aware `9:41` iOS status bar.
+- **Cross-Platform `9:41` Sanitization** — Strips personal phone clocks, notifications, and battery clutter on **both iOS and Android**, preserves in-app bottom navigation bars, extends uniform dominant-tone headers without pixel-smear streaks, composites contrast-aware `9:41` Dynamic Island (iOS) and punch-hole-aligned `9:41` Wi-Fi/5G/100% (Android) status bars, and renders full-frame hardware mockups with tight text-hugging captions.
 - **Conversion-First Copywriting & 18 Named Styles** — Ships with [copy-ideas.md](skills/advance-screenshots/copy-ideas.md) formulas and 18 curated visual specs in [style-prompts/](skills/advance-screenshots/style-prompts/), plus automatic brand palette extraction.
 - **Connected-Canvas Visual Editor** — Drag devices, captions, and overlays across adjacent screen seams, switch between 5 iPhone frame styles (`Auto`, `Clean Pro`, `Silver Titanium`, `Matte Studio`, `Dynamic Island`), and export multi-resolution ZIP bundles.
 

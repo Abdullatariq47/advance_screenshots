@@ -6,10 +6,12 @@ export interface SlideConfig {
   id: string;
   order: number;
   screenshotFileName: string;
+  secondaryScreenshotFileName?: string;
   topLabel: string;
   headline: string;
   subtext: string;
-  layoutVariant?: "hero" | "device-bottom" | "device-center" | "two-devices" | "callout-focus" | string;
+  inverted?: boolean;
+  layoutVariant?: "hero" | "device-bottom" | "device-top" | "two-devices" | "no-device" | "split-landscape" | string;
   callout?: {
     title: string;
     description: string;
@@ -17,6 +19,35 @@ export interface SlideConfig {
     focusY: number;
     zoom: number;
   };
+}
+
+const VALID_DECK_LAYOUTS = new Set([
+  "hero",
+  "device-bottom",
+  "device-top",
+  "two-devices",
+  "no-device",
+  "split-landscape",
+]);
+
+function resolvePlatformScreenshot(
+  fileName: string,
+  fallbackIndex: number,
+  platform: "ios" | "android",
+  publicScreenshotsDir: string
+): string {
+  const numMatch = fileName.match(/slide-(\d+)\.png$/i);
+  const slideNum = numMatch ? numMatch[1] : String(fallbackIndex);
+  const iosFileName = `slide-${slideNum}-ios.png`;
+  const androidFileName = `slide-${slideNum}-android.png`;
+
+  if (platform === "ios" && fs.existsSync(path.join(publicScreenshotsDir, iosFileName))) {
+    return `/screenshots/${iosFileName}`;
+  }
+  if (platform === "android" && fs.existsSync(path.join(publicScreenshotsDir, androidFileName))) {
+    return `/screenshots/${androidFileName}`;
+  }
+  return `/screenshots/${fileName}`;
 }
 
 export function buildAppStoreScreenshotsJson(
@@ -29,31 +60,22 @@ export function buildAppStoreScreenshotsJson(
   const templatePath = path.resolve(process.cwd(), "template/app-store-screenshots.json");
   const publicScreenshotsDir = path.resolve(process.cwd(), "template/public/screenshots");
 
-  // Helper to generate a clean, store-approved slide object with balanced single & multi-device rhythm
   const createSlideObject = (s: SlideConfig, idx: number, platform: "ios" | "android") => {
-    // Dynamic layout rhythm:
-    // - Slide 1 (Intro): Hero single device
-    // - Slide 2 (Key Feature): Two-devices composition (e.g. Scan + History)
-    // - Slide 3 & 4: Clean single device
-    // - Slide 5 (Core Insight): Two-devices composition (if deck has >= 5 slides)
-    // - Final Slide: Hero single device
-    let layout: "hero" | "device-bottom" | "two-devices" = "device-bottom";
-    if (idx === 0 || (idx === slides.length - 1 && slides.length > 3)) {
+    let layout: string = "device-bottom";
+    if (s.layoutVariant && VALID_DECK_LAYOUTS.has(s.layoutVariant)) {
+      layout = s.layoutVariant;
+    } else if (idx === 0 || (idx === slides.length - 1 && slides.length > 3)) {
       layout = "hero";
     } else if (idx === 1 || (idx === 4 && slides.length >= 6)) {
       layout = "two-devices";
     }
 
-    // Determine platform-specific sanitized screenshot
-    const iosFileName = `slide-${idx + 1}-ios.png`;
-    const androidFileName = `slide-${idx + 1}-android.png`;
-
-    let screenshotPath = `/screenshots/${s.screenshotFileName}`;
-    if (platform === "ios" && fs.existsSync(path.join(publicScreenshotsDir, iosFileName))) {
-      screenshotPath = `/screenshots/${iosFileName}`;
-    } else if (platform === "android" && fs.existsSync(path.join(publicScreenshotsDir, androidFileName))) {
-      screenshotPath = `/screenshots/${androidFileName}`;
-    }
+    const screenshotPath = resolvePlatformScreenshot(
+      s.screenshotFileName,
+      idx + 1,
+      platform,
+      publicScreenshotsDir
+    );
 
     const slideObj: any = {
       id: `s_pipeline_${idx + 1}`,
@@ -63,17 +85,26 @@ export function buildAppStoreScreenshotsJson(
       screenshot: screenshotPath,
     };
 
-    // If two-devices, pair with a complementary screen
+    if (typeof s.inverted === "boolean") {
+      slideObj.inverted = s.inverted;
+    }
+
     if (layout === "two-devices") {
-      let secIndex = idx === 1 ? 1 : idx === 4 ? 6 : idx;
-      const secIos = `slide-${secIndex}-ios.png`;
-      const secAndroid = `slide-${secIndex}-android.png`;
-      if (platform === "ios" && fs.existsSync(path.join(publicScreenshotsDir, secIos))) {
-        slideObj.screenshotSecondary = `/screenshots/${secIos}`;
-      } else if (platform === "android" && fs.existsSync(path.join(publicScreenshotsDir, secAndroid))) {
-        slideObj.screenshotSecondary = `/screenshots/${secAndroid}`;
+      if (s.secondaryScreenshotFileName) {
+        slideObj.screenshotSecondary = resolvePlatformScreenshot(
+          s.secondaryScreenshotFileName,
+          idx + 1,
+          platform,
+          publicScreenshotsDir
+        );
       } else {
-        slideObj.screenshotSecondary = screenshotPath;
+        const secIndex = idx === 1 ? 1 : idx === 4 ? 6 : idx + 1;
+        slideObj.screenshotSecondary = resolvePlatformScreenshot(
+          `slide-${secIndex}.png`,
+          secIndex,
+          platform,
+          publicScreenshotsDir
+        );
       }
     }
 
@@ -111,9 +142,9 @@ export function buildAppStoreScreenshotsJson(
       glow: 0,
       tilt: 0,
       headlineWeight: 700,
-      headlineScale: 0.95,
+      headlineScale: 1,
       headlineCase: "as-typed",
-      captionAlign: "left",
+      captionAlign: "center",
     },
     slidesByDevice: {
       iphone: templateSlidesIos,

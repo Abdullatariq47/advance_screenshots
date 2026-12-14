@@ -27,6 +27,7 @@ import {
   IPAD_RATIO,
   MAC_RATIO,
   MK_RATIO,
+  ANDROID_PHONE_RATIO,
   TV_RATIO,
   WATCH_RATIO,
   carPlayW,
@@ -87,7 +88,7 @@ function getFrameAspect(device: Device, orientation: Orientation) {
   if (isCreative(device)) return MK_RATIO;
   switch (device) {
     case "iphone":      return MK_RATIO;
-    case "android":     return 9 / 19.5;
+    case "android":     return ANDROID_PHONE_RATIO;
     case "ipad":        return IPAD_RATIO;
     case "tvos":        return TV_RATIO;
     case "watchos":     return WATCH_RATIO;
@@ -368,13 +369,13 @@ function Caption({
         style={{
           // Floor keeps the label legible on the 422×514 Apple Watch canvas;
           // the per-slide scale is applied on top of the floored base.
-          fontSize: Math.max(unit * 0.028, 16) * labelScale,
+          fontSize: Math.max(unit * 0.022, 14) * labelScale,
           fontWeight: 600,
-          letterSpacing: Math.max(unit * 0.0015, 0.8) * labelScale,
+          letterSpacing: Math.max(unit * 0.0014, 0.8) * labelScale,
           color: accent,
           textTransform: "uppercase",
-          marginBottom: unit * 0.018,
-          minHeight: unit * 0.03,
+          marginBottom: unit * 0.012,
+          minHeight: unit * 0.025,
         }}
       />
       <EditableText
@@ -385,9 +386,9 @@ function Caption({
         onFocus={onFocus}
         placeholder="Headline goes here"
         style={{
-          fontSize: unit * 0.092 * headlineScale * scene.headlineScale,
+          fontSize: unit * 0.072 * headlineScale * scene.headlineScale,
           fontWeight: scene.headlineWeight,
-          lineHeight: 0.96,
+          lineHeight: 1.06,
           letterSpacing: (scene.headlineCase === "upper" ? unit * 0.0015 : -unit * 0.001) * headlineScale,
           textTransform: scene.headlineCase === "upper" ? "uppercase" : undefined,
           color: fg,
@@ -442,6 +443,23 @@ type LayoutRects = {
   callout?: Rect;
 };
 
+function estimateCaptionHeight(
+  slide: Slide,
+  locale: string,
+  unit: number,
+  sceneHeadlineScale: number,
+): number {
+  const { labelScale, headlineScale } = slideFontScales(slide);
+  const labelText = pickText(slide.label, locale).trim();
+  const headlineText = pickText(slide.headline, locale).trim();
+  const labelFontSize = Math.max(unit * 0.022, 14) * labelScale;
+  const labelBlock = labelText ? labelFontSize * 1.45 + unit * 0.012 : 0;
+  const headlineFontSize = unit * 0.072 * headlineScale * sceneHeadlineScale;
+  const lines = headlineText ? Math.max(1, headlineText.split(/\r?\n/).length) : 1;
+  const headlineBlock = lines * headlineFontSize * 1.12;
+  return Math.ceil(labelBlock + headlineBlock + Math.max(12, unit * 0.014));
+}
+
 function getDefaultRects(
   layout: Slide["layout"],
   cW: number,
@@ -451,31 +469,32 @@ function getDefaultRects(
   fwSmallFrac: number,
   contain = false,
   dualStyle: DualDeviceStyle = "stagger-right",
+  captionHeight?: number,
 ): LayoutRects {
   const deviceW = fwFrac * cW;
   const deviceH = deviceW / frameAspect;
   const smallW = fwSmallFrac * cW;
   const smallH = smallW / frameAspect;
   const capW = cW * 0.84;
-  const capH = cH * 0.28;
+  const capH = captionHeight ?? cH * 0.16;
 
   switch (layout) {
     case "hero":
       return {
-        caption: { x: cW * 0.08, y: cH * 0.09, width: capW, height: capH, align: "center" },
+        caption: { x: cW * 0.08, y: cH * 0.065, width: capW, height: capH, align: "center" },
         device: {
           x: (cW - deviceW) / 2,
-          y: contain ? cH - deviceH - cH * 0.05 : Math.max(cH * 0.28, cH - deviceH + deviceH * 0.15),
+          y: contain ? cH - deviceH - cH * 0.05 : Math.max(cH * 0.23, cH - deviceH - cH * 0.03),
           width: deviceW,
           height: deviceH,
         },
       };
     case "device-bottom":
       return {
-        caption: { x: cW * 0.08, y: cH * 0.08, width: capW, height: capH, align: "center" },
+        caption: { x: cW * 0.08, y: cH * 0.065, width: capW, height: capH, align: "center" },
         device: {
           x: (cW - deviceW) / 2,
-          y: contain ? cH - deviceH - cH * 0.02 : Math.max(cH * 0.28, cH - deviceH - cH * 0.02),
+          y: contain ? cH - deviceH - cH * 0.02 : Math.max(cH * 0.23, cH - deviceH - cH * 0.03),
           width: deviceW,
           height: deviceH,
         },
@@ -491,23 +510,23 @@ function getDefaultRects(
         },
       };
     case "two-devices": {
-      const duoSecW = smallW * 0.88;
+      const duoSecW = smallW * 0.96;
       const duoSecH = duoSecW / frameAspect;
-      const duoMainW = deviceW * 0.82;
+      const duoMainW = deviceW * 0.90;
       const duoMainH = duoMainW / frameAspect;
 
       if (dualStyle === "stagger-left") {
         return {
-          caption: { x: cW * 0.08, y: cH * 0.08, width: capW, height: capH, align: "center" },
+          caption: { x: cW * 0.08, y: cH * 0.065, width: capW, height: capH, align: "center" },
           device: {
             x: cW * 0.05,
-            y: Math.max(cH * 0.30, cH - duoMainH + cH * 0.02),
+            y: Math.max(cH * 0.24, cH - duoMainH - cH * 0.03),
             width: duoMainW,
             height: duoMainH,
           },
           deviceSecondary: {
             x: cW - duoSecW - cW * 0.05,
-            y: Math.max(cH * 0.32, cH - duoSecH - cH * 0.03),
+            y: Math.max(cH * 0.27, cH - duoSecH - cH * 0.055),
             width: duoSecW,
             height: duoSecH,
           },
@@ -520,16 +539,16 @@ function getDefaultRects(
         const gap = cW * 0.04;
         const leftX = (cW - (twinW * 2 + gap)) / 2;
         return {
-          caption: { x: cW * 0.08, y: cH * 0.08, width: capW, height: capH, align: "center" },
+          caption: { x: cW * 0.08, y: cH * 0.065, width: capW, height: capH, align: "center" },
           deviceSecondary: {
             x: leftX,
-            y: Math.max(cH * 0.31, cH - twinH - cH * 0.02),
+            y: Math.max(cH * 0.29, cH - twinH - cH * 0.03),
             width: twinW,
             height: twinH,
           },
           device: {
             x: leftX + twinW + gap,
-            y: Math.max(cH * 0.31, cH - twinH - cH * 0.02),
+            y: Math.max(cH * 0.29, cH - twinH - cH * 0.03),
             width: twinW,
             height: twinH,
           },
@@ -542,16 +561,16 @@ function getDefaultRects(
         const frontW = deviceW * 0.86;
         const frontH = frontW / frameAspect;
         return {
-          caption: { x: cW * 0.08, y: cH * 0.08, width: capW, height: capH, align: "center" },
+          caption: { x: cW * 0.08, y: cH * 0.065, width: capW, height: capH, align: "center" },
           deviceSecondary: {
             x: (cW - backW) / 2,
-            y: Math.max(cH * 0.28, cH * 0.28),
+            y: Math.max(cH * 0.26, cH * 0.26),
             width: backW,
             height: backH,
           },
           device: {
             x: (cW - frontW) / 2,
-            y: Math.max(cH * 0.38, cH - frontH + cH * 0.02),
+            y: Math.max(cH * 0.35, cH - frontH - cH * 0.025),
             width: frontW,
             height: frontH,
           },
@@ -560,16 +579,16 @@ function getDefaultRects(
 
       // Default: "stagger-right" and "tilted" base coordinates
       return {
-        caption: { x: cW * 0.08, y: cH * 0.08, width: capW, height: capH, align: "center" },
+        caption: { x: cW * 0.08, y: cH * 0.065, width: capW, height: capH, align: "center" },
         deviceSecondary: {
           x: cW * 0.05,
-          y: Math.max(cH * 0.32, cH - duoSecH - cH * 0.03),
+          y: Math.max(cH * 0.27, cH - duoSecH - cH * 0.055),
           width: duoSecW,
           height: duoSecH,
         },
         device: {
           x: cW - duoMainW - cW * 0.05,
-          y: Math.max(cH * 0.30, cH - duoMainH + cH * 0.02),
+          y: Math.max(cH * 0.24, cH - duoMainH - cH * 0.03),
           width: duoMainW,
           height: duoMainH,
         },
@@ -738,7 +757,13 @@ const CONTAINED_DEVICES: ReadonlySet<Device> = new Set<Device>([
   "tvos", "watchos", "carplay", "mac", "duo-outer-landscape", "duo-inner-landscape",
 ]);
 
-function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation) {
+function getSlideGeometry(
+  slide: Slide,
+  device: Device,
+  orientation: Orientation,
+  locale = "en",
+  sceneHeadlineScale = 1,
+) {
   const { cW, cH } = getCanvas(device, orientation);
   const { Comp: Frame, widthFn, smallWidthFn } = getFrameForDevice(device, orientation);
   const frameAspect = getFrameAspect(device, orientation);
@@ -748,22 +773,27 @@ function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation
     // backdrop fills the whole asset. Devices are contained, so the focal
     // screen is never trimmed by a placement either.
     const { safe } = CREATIVE_SPECS[device];
+    const creativeTypeUnit = Math.min(safe.w, safe.h) * 1.15;
+    const creativeCapH = estimateCaptionHeight(slide, locale, creativeTypeUnit, sceneHeadlineScale);
     const local = getDefaultRects(
       slide.layout, safe.w, safe.h, frameAspect, widthFn(safe.w, safe.h), smallWidthFn(safe.w, safe.h), true,
+      slide.dualDeviceStyle || "stagger-right", creativeCapH,
     );
     const defaults: LayoutRects = Object.fromEntries(
       Object.entries(local).map(([id, rect]) => [id, { ...rect, x: rect.x + safe.x, y: rect.y + safe.y }]),
     );
     if (slide.callout && defaults.device) defaults.callout = defaultCalloutRect(defaults.device, cW, cH, Math.min(safe.w, safe.h));
-    return { cW, cH, Frame, frameAspect, defaults, typeUnit: Math.min(safe.w, safe.h) * 1.15 };
+    return { cW, cH, Frame, frameAspect, defaults, typeUnit: creativeTypeUnit };
   }
   const fwFrac = widthFn(cW, cH);
   const fwSmallFrac = smallWidthFn(cW, cH);
   const duo = isDuoDevice(device) ? getDuoRects(slide.layout, device, cW, cH) : null;
+  const capH = estimateCaptionHeight(slide, locale, Math.min(cW, cH), sceneHeadlineScale);
   const defaults = duo || getDefaultRects(
     slide.layout, cW, cH, frameAspect, fwFrac, fwSmallFrac,
     CONTAINED_DEVICES.has(device),
     slide.dualDeviceStyle || "stagger-right",
+    capH,
   );
   if (slide.callout && defaults.device) defaults.callout = defaultCalloutRect(defaults.device, cW, cH);
   // Duo landscape copy runs across the top as one line, so it can be a size smaller.
@@ -1362,7 +1392,7 @@ function SlideElements({
 }) {
   const screenshot = resolveScreenshot(slide.screenshot, locale);
   const screenshotSecondary = resolveScreenshot(slide.screenshotSecondary, locale);
-  const { cW, cH, Frame, frameAspect, defaults, typeUnit } = getSlideGeometry(slide, device, orientation);
+  const { cW, cH, Frame, frameAspect, defaults, typeUnit } = getSlideGeometry(slide, device, orientation, locale, scene.headlineScale);
   const inverted = !!slide.inverted;
   const colors = slideColors(theme, slide);
   const captionRect = rectFor("caption", slide, defaults);

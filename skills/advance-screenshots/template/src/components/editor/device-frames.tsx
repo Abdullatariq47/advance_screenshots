@@ -20,6 +20,7 @@ const smartFrameCache = new Map<string, "dynamic-island" | "minimal-clean">();
 
 function analyzeIphoneFrameForSrc(src: string, rawSrc: string): Promise<"dynamic-island" | "minimal-clean"> {
   if (!src) return Promise.resolve("minimal-clean");
+  if (rawSrc.includes("-ios")) return Promise.resolve("dynamic-island");
   const cacheKey = `${rawSrc}::${src.slice(0, 64)}:${src.length}`;
   const hit = smartFrameCache.get(cacheKey);
   if (hit) return Promise.resolve(hit);
@@ -242,14 +243,14 @@ export function AndroidPhone({ src, alt = "", style, hideEmpty }: FrameProps) {
   const isIosSource = src.includes("-ios") || src.includes("iphone") || src.includes("apple");
 
   return (
-    <div style={{ position: "relative", aspectRatio: "9 / 19.5", ...style }}>
+    <div style={{ position: "relative", aspectRatio: "1000 / 2130", ...style }}>
       <div
         style={{
           width: "100%",
           height: "100%",
-          borderRadius: "8% / 4%",
-          background: "linear-gradient(160deg, #2a2a2e 0%, #18181b 100%)",
-          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08), 0 8px 40px rgba(0,0,0,0.55)",
+          borderRadius: "7.6% / 3.6%",
+          background: "linear-gradient(160deg, #26262a 0%, #141417 100%)",
+          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.10), 0 10px 42px rgba(0,0,0,0.48)",
           position: "relative",
           overflow: "hidden",
         }}
@@ -257,25 +258,11 @@ export function AndroidPhone({ src, alt = "", style, hideEmpty }: FrameProps) {
         <div
           style={{
             position: "absolute",
-            top: "1.5%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "3%",
-            height: "1.4%",
-            borderRadius: "50%",
-            background: "#0d0d0f",
-            border: "1px solid rgba(255,255,255,0.06)",
-            zIndex: 20,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: "3.5%",
-            top: "2%",
-            width: "93%",
-            height: "96%",
-            borderRadius: "5.5% / 2.6%",
+            left: "2.8%",
+            top: "1.4%",
+            width: "94.4%",
+            height: "97.2%",
+            borderRadius: "5.2% / 2.4%",
             overflow: "hidden",
             background: "#000",
             containerType: "size",
@@ -309,6 +296,23 @@ export function AndroidPhone({ src, alt = "", style, hideEmpty }: FrameProps) {
           ) : hideEmpty ? null : (
             <EmptySlot />
           )}
+          {/* Flagship punch-hole camera seated cleanly inside the screen's top status bar */}
+          <div
+            aria-hidden
+            style={{
+              position: "absolute",
+              top: "2.05%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "3.4%",
+              aspectRatio: "1 / 1",
+              borderRadius: "50%",
+              background: "radial-gradient(circle at 38% 35%, #23262e 0%, #09090b 62%, #000 100%)",
+              boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08), 0 0 0 1px rgba(0,0,0,0.35)",
+              pointerEvents: "none",
+              zIndex: 20,
+            }}
+          />
         </div>
       </div>
     </div>

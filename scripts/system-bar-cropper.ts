@@ -81,23 +81,72 @@ function inspectHeaderRegion(
 ): { topRow: Buffer; inkColor: string; existingHeaderPad: number } {
   const sampleY = Math.min(height - 1, Math.max(0, topCrop));
   const rowBytes = width * channels;
-  const topRow = Buffer.from(rawData.subarray(sampleY * rowBytes, (sampleY + 1) * rowBytes));
+  const rawRow = Buffer.from(rawData.subarray(sampleY * rowBytes, (sampleY + 1) * rowBytes));
 
-  // Average luminance across sampled columns of the header row
-  let lumSum = 0;
-  let samples = 0;
-  for (let x = 0; x < width; x += Math.max(1, Math.floor(width / 32))) {
+  // Sample RGB values across the width and quantize by 4 to find the dominant header tone
+  const buckets = new Map<string, { count: number; r: number; g: number; b: number }>();
+  const sampledCols: Array<[number, number, number]> = [];
+  const step = Math.max(1, Math.floor(width / 64));
+  for (let x = 0; x < width; x += step) {
     const p = x * channels;
-    const r = topRow[p];
-    const g = topRow[p + 1];
-    const b = topRow[p + 2];
-    lumSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    samples++;
+    const r = rawRow[p];
+    const g = rawRow[p + 1];
+    const b = rawRow[p + 2];
+    sampledCols.push([r, g, b]);
+    const qr = Math.round(r / 4) * 4;
+    const qg = Math.round(g / 4) * 4;
+    const qb = Math.round(b / 4) * 4;
+    const key = `${qr},${qg},${qb}`;
+    const prev = buckets.get(key);
+    if (prev) {
+      prev.count++;
+    } else {
+      buckets.set(key, { count: 1, r, g, b });
+    }
   }
-  const avgLum = samples > 0 ? lumSum / samples : 1;
-  const inkColor = avgLum > 0.55 ? "#111827" : "#FFFFFF";
 
-  // Find first row below sampleY where pixels diverge noticeably from sampleY's column values
+  let dom = { count: 0, r: 255, g: 255, b: 255 };
+  for (const entry of buckets.values()) {
+    if (entry.count > dom.count) dom = entry;
+  }
+
+  let nearDom = 0;
+  for (const [r, g, b] of sampledCols) {
+    if (
+      Math.abs(r - dom.r) <= 18 &&
+      Math.abs(g - dom.g) <= 18 &&
+      Math.abs(b - dom.b) <= 18
+    ) {
+      nearDom++;
+    }
+  }
+
+  const isUniformHeader = sampledCols.length > 0 && nearDom / sampledCols.length >= 0.55;
+  let topRow: Buffer;
+  let inkLum: number;
+
+  if (isUniformHeader) {
+    topRow = Buffer.allocUnsafe(rowBytes);
+    for (let x = 0; x < width; x++) {
+      const p = x * channels;
+      topRow[p] = dom.r;
+      topRow[p + 1] = dom.g;
+      topRow[p + 2] = dom.b;
+      if (channels === 4) topRow[p + 3] = 255;
+    }
+    inkLum = (0.299 * dom.r + 0.587 * dom.g + 0.114 * dom.b) / 255;
+  } else {
+    topRow = rawRow;
+    let lumSum = 0;
+    for (const [r, g, b] of sampledCols) {
+      lumSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+    inkLum = sampledCols.length > 0 ? lumSum / sampledCols.length : 1;
+  }
+
+  const inkColor = inkLum > 0.55 ? "#111827" : "#FFFFFF";
+
+  // Find first row below sampleY where pixels diverge noticeably from topRow
   let existingHeaderPad = 0;
   const maxScan = Math.min(height - 1, sampleY + Math.round(height * 0.10));
   for (let y = sampleY + 1; y <= maxScan; y++) {
@@ -132,7 +181,7 @@ function buildIosStatusBarSvg(
   inkColor: string
 ): Buffer {
   // Vertical center aligned with Apple iphone-portrait.png Dynamic Island (3.38% of screen height)
-  const cy = Math.min(bandHeight * 0.68, Math.round(totalHeight * 0.0338));
+  const cy = Math.round(totalHeight * 0.0338);
   const fontSize = Math.round(width * 0.037);
   const timeX = Math.round(width * 0.195);
   const rightCenterX = Math.round(width * 0.815);
@@ -200,11 +249,14 @@ export async function cropAndroidForIos(
   // Target iPhone 19.5:9 height matching Apple's iphone-portrait.png bezel cutout
   const targetHeight = Math.round(width / IPHONE_SCREEN_ASPECT);
   const aspectPad = Math.max(0, targetHeight - contentHeight);
-  const minIslandClearance = Math.round(targetHeight * 0.064); // Dynamic Island ends at 5.23%
-  const topSafePad =
+  const minTopSafePad = Math.round(targetHeight * 0.056); // Clears Dynamic Island bottom (5.23%)
+  const minIslandClearance = Math.round(targetHeight * 0.064);
+  const topSafePad = Math.max(
+    minTopSafePad,
     aspectPad + existingHeaderPad >= minIslandClearance
       ? aspectPad
-      : Math.max(aspectPad, minIslandClearance - existingHeaderPad);
+      : Math.max(aspectPad, minIslandClearance - existingHeaderPad)
+  );
 
   const outHeight = topSafePad + contentHeight;
   const rowBytes = width * channels;
@@ -258,6 +310,90 @@ export async function cropIosForAndroid(
 }
 
 /**
+ * Generates a flagship Android status bar SVG (9:41 left; Wi-Fi, 5G signal, 100% battery right)
+ * leaving the center 38%..62% completely clear for the punch-hole camera at y = 2.05%.
+ */
+function buildAndroidStatusBarSvg(
+  width: number,
+  bandHeight: number,
+  totalHeight: number,
+  inkColor: string
+): Buffer {
+  const cy = Math.round(totalHeight * 0.0205);
+  const fontSize = Math.round(width * 0.034);
+  const timeX = Math.round(width * 0.095);
+  const rightCenterX = Math.round(width * 0.855);
+  const iconScale = width / 1080;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${bandHeight}" viewBox="0 0 ${width} ${bandHeight}">
+  <text x="${timeX}" y="${cy}" fill="${inkColor}" font-family="'Roboto', 'Segoe UI', Arial, sans-serif" font-size="${fontSize}" font-weight="600" text-anchor="middle" dominant-baseline="central" letter-spacing="-0.3">9:41</text>
+  <g transform="translate(${rightCenterX}, ${cy}) scale(${iconScale.toFixed(3)})" fill="${inkColor}">
+    <!-- Android Wi-Fi -->
+    <g transform="translate(-84, -13)">
+      <path d="M18 24a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z"/>
+      <path d="M11 16.5a10 10 0 0 1 14 0" fill="none" stroke="${inkColor}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M5.5 11a17.8 17.8 0 0 1 25 0" fill="none" stroke="${inkColor}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M0.5 5.5a24.8 24.8 0 0 1 35 0" fill="none" stroke="${inkColor}" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    <!-- Android 5G signal triangle -->
+    <g transform="translate(-34, -12)">
+      <polygon points="0,24 24,24 24,0" fill="${inkColor}"/>
+    </g>
+    <!-- Android vertical battery (100%) -->
+    <g transform="translate(8, -14)">
+      <rect x="6" y="0" width="8" height="3" rx="1" fill="${inkColor}" fill-opacity="0.7"/>
+      <rect x="2" y="3" width="16" height="24" rx="2.5" fill="none" stroke="${inkColor}" stroke-width="2.2"/>
+      <rect x="4.5" y="5.5" width="11" height="19" rx="1.2" fill="${inkColor}"/>
+    </g>
+  </g>
+</svg>`;
+  return Buffer.from(svg);
+}
+
+/**
+ * Strips personal Android status bar clutter (real time, notification icons, battery %)
+ * and replaces it with a clean flagship 9:41 Android status bar aligned with the punch-hole camera.
+ */
+export async function sanitizeAndroidForPlay(
+  inputPath: string,
+  outputPath: string,
+  insets?: Partial<SystemBarInsets>
+): Promise<{ width: number; height: number }> {
+  const { data: rawData, info } = await sharp(inputPath)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const width = info.width || 1080;
+  const height = info.height || 2340;
+  const channels = info.channels || 4;
+  const topCrop = insets?.top ?? Math.round(height * 0.040);
+
+  const { topRow, inkColor } = inspectHeaderRegion(
+    rawData,
+    width,
+    height,
+    channels,
+    topCrop
+  );
+
+  const rowBytes = width * channels;
+  const outBuf = Buffer.from(rawData);
+  for (let y = 0; y < topCrop; y++) {
+    topRow.copy(outBuf, y * rowBytes, 0, rowBytes);
+  }
+
+  const statusBarSvg = buildAndroidStatusBarSvg(width, topCrop, height, inkColor);
+
+  await sharp(outBuf, { raw: { width, height, channels } })
+    .composite([{ input: statusBarSvg, top: 0, left: 0 }])
+    .png({ quality: 100 })
+    .toFile(outputPath);
+
+  return { width, height };
+}
+
+/**
  * Dual processor: takes any raw screenshot, and generates both a store-compliant iOS variant
  * and a store-compliant Android variant.
  */
@@ -272,11 +408,11 @@ export async function processScreenshotCrossPlatform(
   const height = metadata.height || 2400;
 
   if (sourcePlatform === "android") {
-    // 1. Android target uses original screenshot
-    fs.copyFileSync(rawImagePath, androidOutputPath);
-
-    // 2. iOS target gets sanitized crop (no Android status bar, no Android navigation bar)
     const insets = detectAndroidInsets(height, xmlPath);
+    // 1. Android target gets clean flagship 9:41 status bar (strips personal notifications/clock)
+    await sanitizeAndroidForPlay(rawImagePath, androidOutputPath, insets);
+
+    // 2. iOS target gets sanitized crop (no Android status bar, clean 9:41 Dynamic Island safe-area)
     await cropAndroidForIos(rawImagePath, iosOutputPath, insets);
   } else {
     // 1. iOS target uses original screenshot
