@@ -15,7 +15,10 @@
     "app-store-screenshots",
     "mobile-capture",
     "nextjs",
-    "claude-skill",
+    "mcp",
+    "antigravity",
+    "claude-code",
+    "codex",
     "agent-skill"
   ],
   "author": "Abdullah Tariq",
@@ -40,12 +43,7 @@
     "editor:dev": "cd template && npm run dev",
     "editor:build": "cd template && npm run build",
     "server:kill": "tsx ./scripts/kill-server.ts",
-    "clean": "tsx ./scripts/kill-server.ts",
-    "agent:doctor": "node -e \"const fs=require('fs'),cp=require('child_process');const p=process.platform==='win32'?'agent/.venv/Scripts/python.exe':'agent/.venv/bin/python';const py=fs.existsSync(p)?p:'python';cp.execFileSync(py,['-m','screenshots_agent','doctor'],{stdio:'inherit'})\"",
-    "agent:config-check": "node -e \"const fs=require('fs'),cp=require('child_process');const p=process.platform==='win32'?'agent/.venv/Scripts/python.exe':'agent/.venv/bin/python';const py=fs.existsSync(p)?p:'python';cp.execFileSync(py,['-m','screenshots_agent','config-check'],{stdio:'inherit'})\"",
-    "agent:chat": "node -e \"const fs=require('fs'),cp=require('child_process');const p=process.platform==='win32'?'agent/.venv/Scripts/python.exe':'agent/.venv/bin/python';const py=fs.existsSync(p)?p:'python';cp.execFileSync(py,['-m','screenshots_agent','chat'],{stdio:'inherit'})\"",
-    "agent:run": "node -e \"const fs=require('fs'),cp=require('child_process');const p=process.platform==='win32'?'agent/.venv/Scripts/python.exe':'agent/.venv/bin/python';const py=fs.existsSync(p)?p:'python';cp.execFileSync(py,['-m','screenshots_agent','run',...process.argv.slice(2)],{stdio:'inherit'})\"",
-    "agent:test": "node -e \"const fs=require('fs'),cp=require('child_process');const p=process.platform==='win32'?'agent/.venv/Scripts/python.exe':'agent/.venv/bin/python';const py=fs.existsSync(p)?p:'python';cp.execFileSync(py,['-m','pytest','agent/tests','-v'],{stdio:'inherit'})\""
+    "clean": "tsx ./scripts/kill-server.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.6.0",

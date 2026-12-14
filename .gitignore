@@ -38,7 +38,9 @@ template/.env.*
 
 # Agent runtime directories
 .gemini/
-.claude/
+.claude/*
+!.claude/agents/
+!.claude/agents/*.md
 
 # Per-user active pipeline config
 pipeline.config.json
@@ -78,17 +80,15 @@ template/public/fonts/imported/*
 !template/public/fonts/imported/.gitkeep
 
 # Skill template user assets
-skills/app-store-screenshots/template/public/app-icon.png
-skills/app-store-screenshots/template/public/screenshots/**/*.png
-skills/app-store-screenshots/template/public/screenshots/uploaded/
-.agents/skills/app-store-screenshots/template/public/screenshots/**/*.png
-.agents/skills/app-store-screenshots/template/public/screenshots/uploaded/
-.claude/skills/app-store-screenshots/template/public/screenshots/**/*.png
-.claude/skills/app-store-screenshots/template/public/screenshots/uploaded/
+skills/advance-screenshots/template/public/app-icon.png
+skills/advance-screenshots/template/public/screenshots/**/*.png
+!skills/advance-screenshots/template/public/screenshots/**/.gitkeep
+skills/advance-screenshots/template/public/screenshots/uploaded/
 
 # Temporary files & root debug screen captures
 *.tmp
 *.temp
+.tmp_mcp_*.mts
 .cache/
 calls_screen.png
 dialer_keypad.png
@@ -102,11 +102,3 @@ snap_*.png
 current_screen.xml
 template/public/screenshots/*.xml
 template/public/screenshots/*.meta.json
-
-# Python / Google Antigravity Agent
-agent/.venv/
-agent/.agent-data/
-agent/.pytest_cache/
-agent/src/*.egg-info/
-**/__pycache__/
-*.py[cod]
